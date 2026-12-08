@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+STAGED_FILES="$(git diff --cached --name-only)"
+STAGED_DIFF="$(git diff --cached --unified=0)"
+
+if [ -n "$STAGED_FILES" ]; then
+  if printf '%s\n' "$STAGED_FILES" | grep -E '(^|/)\.env($|\.)|(^|/)(id_rsa|id_ed25519)|(^|/).*\.(pem|key)$' >/dev/null 2>&1; then
+    printf '[ERR] pre-commit: archivo sensible o credencial detectado en el índice\n' >&2
+    exit 1
+  fi
+fi
+
+if printf '%s\n' "$STAGED_DIFF" | grep -E '^\+' | grep -E '(AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})' >/dev/null 2>&1; then
+  printf '[ERR] pre-commit: posible secreto o clave privada detectado en cambios preparados\n' >&2
+  exit 1
+fi
+
+while IFS= read -r -d '' sh_staged; do
+  if [ -f "$sh_staged" ]; then
+    bash -n "$sh_staged"
+  fi
+done < <(git diff --cached --name-only -z -- '*.sh')
+
+exit 0

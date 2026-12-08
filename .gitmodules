@@ -1,0 +1,4 @@
+# Registro de submódulos del conglomerado.
+# Añadir cada submódulo con:
+# git submodule add <url> <01..16_bloque>/know/<nombre>
+# git submodule add <url> <01..16_bloque>/expected/<nombre>

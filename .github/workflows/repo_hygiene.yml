@@ -1,0 +1,35 @@
+name: Repo Hygiene
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check expected blocks structure
+        run: |
+          set -euo pipefail
+          for d in \
+            01_compute_hardware 02_context_and_profiling 03_reverse_engineering \
+            04_math_formal_logic 05_orchestration_workflows 06_evaluation_and_git \
+            07_memory_and_state 08_mesh_transports_gateways 09_sandboxing_isolation \
+            10_physical_and_simulation 11_ui_and_addons 12_desktop_dotfiles_launchers \
+            13_extensions_packs_and_media 14_ops_panels_and_deploy \
+            15_cybersec_and_labs 16_product_and_app_satellites; do
+            test -d "$d/know"
+            test -d "$d/expected"
+          done
+
+      - name: Check shell scripts syntax
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' sh_file; do
+            bash -n "$sh_file"
+          done < <(find . -type f -name '*.sh' -not -path './.git/*' -print0)

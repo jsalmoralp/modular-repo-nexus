@@ -1,0 +1,28 @@
+name: Incidencia en Conglomerado / Submódulo
+description: Reportar un fallo de estructura, submódulo o configuración en el conglomerado
+labels: ["bug"]
+body:
+  - type: input
+    id: block
+    attributes:
+      label: Bloque afectado (01..16)
+      placeholder: "Ej. 05_orchestration_workflows o repo padre"
+    validations:
+      required: true
+  - type: dropdown
+    id: bucket
+    attributes:
+      label: Subcarpeta o ámbito
+      options:
+        - know/
+        - expected/
+        - repo-padre / config
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Descripción y pasos para reproducir
+      placeholder: "Indica qué ocurre, qué se esperaba y cómo comprobarlo (sin secretos)."
+    validations:
+      required: true

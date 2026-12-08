@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MSG_FILE="${1:-}"
+[ -n "$MSG_FILE" ] && [ -f "$MSG_FILE" ] || {
+  printf '[ERR] commit-msg: falta fichero de mensaje\n' >&2
+  exit 1
+}
+
+grep -Eq '^(feat|fix|chore|docs|refactor|test|sec)\([a-zA-Z0-9_-]+\): .{3,100}$' "$(head -n 1 "$MSG_FILE")" || {
+  printf '[ERR] commit-msg: cabecera inválida. Usa tipo(ambito): resumen\n' >&2
+  exit 1
+}
+
+for key in "Bloque:" "Ámbito:" "Cambio:" "Author-Identity:" "Blocks-Touched:" "Submodules-Status:"; do
+  grep -Fq "$key" "$MSG_FILE" || {
+    printf '[ERR] commit-msg: falta campo obligatorio "%s"\n' "$key" >&2
+    exit 1
+  }
+done
+
+exit 0
